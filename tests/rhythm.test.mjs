@@ -51,3 +51,19 @@ test("continuous playback grades onsets and runs through missed notes", () => {
   assert.equal(state.complete,true);
   assert.deepEqual([...state.missed],[0,2]);
 });
+
+test("wrong and corrected attempts refer to the note that was judged in either mode", () => {
+  for (const guided of [false, true]) {
+    const state = practice(guided);
+    judge(state,60,1500);
+    assert.equal(state.attempt.kind,"early");
+    judge(state,61,2000);
+    assert.deepEqual(state.attempt,{kind:"wrong",index:0,midi:61,expected:60});
+    assert.equal(state.index,0);
+    if (guided) advance(state,2200);
+    judge(state,60,guided ? 2250 : 2050);
+    assert.deepEqual(state.attempt,{kind:"hit",index:0,midi:60,expected:60});
+    assert.equal(state.index,1);
+    assert.equal(state.waiting,false);
+  }
+});

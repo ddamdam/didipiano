@@ -51,6 +51,7 @@ export function usePractice() {
     if (!ac) return;
     warmPiano(ac,e.song.notes.slice(e.index,e.index+4));
     if (e.complete) reset();
+    e.attempt = null;
     if (e.playing) {
       advance(e, performance.now()); e.playing = false; silence();
     } else begin(e, performance.now());
@@ -61,7 +62,7 @@ export function usePractice() {
     if (!practice) return;
     const { guided, backing, metronome, speed } = engine.current;
     silence();
-    engine.current = { ...practice, guided, backing, metronome, speed, playing:false, accompanimentBeat:-1 };
+    engine.current = { ...practice, guided, backing, metronome, speed, playing:false, attempt:null, accompanimentBeat:-1 };
     if (!guided) engine.current.waiting = false;
     savedPractice.current = null;
     sync();
@@ -85,7 +86,7 @@ export function usePractice() {
     advance(e, performance.now());
     e.guided = guided;
     if (!guided && e.waiting) { e.waiting = false; e.lastTime = performance.now(); }
-    e.feedback = "";
+    e.feedback = ""; e.attempt = null;
     sync();
   }
   function changeBacking() {
@@ -99,7 +100,7 @@ export function usePractice() {
     const e = engine.current;
     const index = Math.max(0, e.song.notes.findLastIndex(note => note.start <= beat));
     e.index = index; e.beat = e.song.notes[index].start;
-    e.complete = false; e.feedback = ""; e.started = true;
+    e.complete = false; e.feedback = ""; e.attempt = null; e.started = true;
     for (const result of [e.hits, e.missed, e.recovered]) {
       for (const i of result) if (i >= index) result.delete(i);
     }
@@ -112,10 +113,17 @@ export function usePractice() {
     if (!fromMic) pianoNote(audioContext(), midi, 0.75);
     setPressed(midi);
     clearTimeout(decay.current);
-    decay.current = setTimeout(() => setPressed(null), 230);
-    if (!e.playing || e.listening) return;
     const previouslyWaiting = e.waiting;
-    judge(e, midi, performance.now());
+    if (e.playing && !e.listening) judge(e, midi, performance.now());
+    const attempt = e.attempt;
+    decay.current = setTimeout(() => {
+      setPressed(null);
+      if (attempt && engine.current.attempt === attempt) {
+        engine.current.attempt = null;
+        if (engine.current.feedback !== "Za późno") engine.current.feedback = "";
+        sync();
+      }
+    }, attempt ? 720 : 230);
     if (!previouslyWaiting && e.waiting) silence();
     sync();
   }, [sync]);

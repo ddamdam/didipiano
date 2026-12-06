@@ -74,3 +74,14 @@ dialog{border:1px solid #41434b;background:var(--panel);color:var(--text);border
 .controls{flex-wrap:wrap}
 @media(max-width:550px){.listen-button{min-height:44px;padding-inline:9px}.controls .play-status{max-width:none}}
 @media(max-height:500px) and (orientation:landscape){.practice-full .listen-button{min-height:34px}}
+
+.keys .hit {background:#2575cb;border-color:#164b91;color:white}
+.keys .wrong {background:#c12740;border-color:#841a2b;color:white}
+.keys .early {background:#ffd68b;border-color:#926929;color:#4f340d}
+.play-status[data-verdict="hit"] {color:#99ceff}
+.play-status[data-verdict="wrong"] {color:#ffabb7}
+.play-status[data-verdict="early"] {color:#ffd68b}
+.play-status[data-verdict] .dot {background:currentColor}
+.practice-full .play-status[data-verdict="hit"] {color:#1267bb}
+.practice-full .play-status[data-verdict="wrong"] {color:#b01c35}
+.practice-full .play-status[data-verdict="early"] {color:#805600}

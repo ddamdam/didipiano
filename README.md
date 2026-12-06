@@ -15,7 +15,7 @@ Otwórz `http://localhost:3000`. Na telefonie w tej samej sieci Wi-Fi użyj adre
 
 ## Ćwiczenie z partyturą
 
-Trafione nuty zmieniają kolor na niebieski. Cyfry nad melodią podpowiadają palce prawej ręki od kciuka (1) do małego palca (5). Pogrubiona cyfra oznacza zmianę pozycji. Są to sugestie aplikacji. Metronom włącza się w ustawieniach gry. Domyślnie odliczanie jest tylko wizualne.
+Nuta i naciśnięty klawisz świecą na czerwono po błędnym dźwięku i na niebiesko po trafieniu. Komunikat obok odtwarzacza pokazuje zagraną i oczekiwaną nutę. Cyfry nad melodią podpowiadają palce prawej ręki od kciuka (1) do małego palca (5). Pogrubiona cyfra oznacza zmianę pozycji. Są to sugestie aplikacji. Metronom włącza się w ustawieniach gry. Domyślnie odliczanie jest tylko wizualne.
 
 ## Własne nuty
 
@@ -30,7 +30,7 @@ Aby przygotować je w lokalnej bibliotece, utwórz katalog `.local/sheets` i zap
 | `time-inception.pdf` | „Time” z *Incepcji*, takty 9–24 w uproszczeniu na melodię z basem, 64 BPM. [Nuty Anne Ku](https://www.anneku.com/scores/time_inception_easy_piano.pdf) |
 | `now-we-are-free.pdf` | „Now We Are Free” z *Gladiatora*, pierwsza fraza w tempie ćwiczebnym 96 BPM. Melodia pochodzi z partii fletu, a bas z partii marimby w opracowaniu Jorge Benayasa i Ester López. [Nuty Listen Play Create](https://listenplaycreate.wordpress.com/wp-content/uploads/2019/03/now-we-are-free-lisa-gerrard-hans-zimmer.pdf) |
 
-Po instalacji bibliotek odczytu partytur wykonaj `python -m pip install --target .tools/score-python pymupdf`, a następnie `python scripts/prepare-zimmer.py`. Odśwież bibliotekę w przeglądarce. Skrypt jest przeznaczony dla wskazanych wydań PDF. Indywidualne zakupy, pobrane partytury i wygenerowane ćwiczenia pozostają w katalogu `.local`.
+Po instalacji bibliotek odczytu partytur wykonaj `python -m pip install --target .tools/score-python pymupdf`, a następnie `python scripts/prepare-zimmer.py`. Odśwież bibliotekę w przeglądarce. Skrypt jest przeznaczony dla wskazanych wydań PDF. Publiczna biblioteka zawiera gotowe ćwiczenia „Interstellar”, „Time” i „Now We Are Free”. Kupiony aranż Piano Beginner otwiera się osobistym linkiem. Przeglądarka odczytuje nuty bezpośrednio z prywatnego linku i zapisuje je na urządzeniu.
 
 ## Testy i brzmienie
 

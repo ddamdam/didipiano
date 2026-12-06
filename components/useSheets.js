@@ -11,12 +11,35 @@ export function useSheets() {
   const [library,setLibrary] = useState([]);
   const [busy,setBusy] = useState(false);
   const [message,setMessage] = useState("");
+  const [linkedSong,setLinkedSong] = useState(null);
   const active = useRef(false);
   useEffect(() => {
     let mounted = true;
     async function restore() {
       const { importMidi, savedExercises } = await import("../lib/importMidi");
+      const link = new URLSearchParams(location.hash.slice(1)).get("piano-beginner");
+      async function openPersonalScore() {
+        if (!link) return [];
+        try {
+          if (!/^[\w-]{1,1024}$/.test(link)) throw new Error();
+          const raw = Uint8Array.from(atob(link.replace(/-/g,"+").replace(/_/g,"/")), c => c.charCodeAt(0));
+          const stream = new Blob([raw]).stream().pipeThrough(new DecompressionStream("gzip"));
+          const midi = await new Response(stream).arrayBuffer();
+          if (midi.byteLength !== 2138) throw new Error();
+          const song = { ...importMidi(midi,"Interstellar — Piano Beginner"), id:"interstellar-piano-beginner", author:"Hans Zimmer · oprac. Piano Beginner" };
+          if (mounted) setLinkedSong(song);
+          try {
+            await savedExercises(song);
+            if (mounted) history.replaceState(history.state,"",location.pathname + location.search);
+          } catch { /* The personal link still works when storage is unavailable. */ }
+          return [song];
+        } catch {
+          if (mounted) setMessage("Nie udało się otworzyć kupionego aranżu. Otwórz ponownie pełny link z kodu QR.");
+          return [];
+        }
+      }
       const tasks = [
+        openPersonalScore(),
         savedExercises().then(async entries => {
           const library = [];
           for (const entry of entries) {
@@ -33,7 +56,11 @@ export function useSheets() {
             if (file.status !== 200) return null;
             return { ...importMidi(await file.arrayBuffer(), metadata.title), ...metadata };
           }));
-          return results.filter(r => r.status === "fulfilled" && r.value).map(r => r.value);
+          const songs = results.filter(r => r.status === "fulfilled" && r.value).map(r => r.value);
+          const requested = new URLSearchParams(location.search).get("utwor");
+          const selected = songs.find(song => song.id === requested);
+          if (!link && mounted && selected) setLinkedSong(selected);
+          return songs;
         })
       ];
       for (const result of await Promise.allSettled(tasks)) {
@@ -68,5 +95,5 @@ export function useSheets() {
       setMessage(error instanceof TypeError ? "Przerwano połączenie z serwerem. Wybierz plik ponownie." : error.message);
     } finally { active.current = false; setBusy(false); }
   }
-  return { library, busy, message, create };
+  return { library, busy, message, create, linkedSong };
 }

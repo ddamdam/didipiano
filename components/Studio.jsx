@@ -29,13 +29,13 @@ function SongList({ current, onChoose, library }) {
     {current === song.id ? <AudioLines size={17} className="mint"/> : <span className="duration">{timeLabel(song.beats*60/song.bpm)}</span>}
   </button>)}</div>;
 }
-function KeyboardPanel({ strike, pressed, target, shift }) {
+function KeyboardPanel({ strike, pressed, target, shift, attempt }) {
   const shifted = name => pitchName(midiOf(name) + shift);
   function keyProps(name) {
     return { "aria-label": `Zagraj ${noteLabel(name)}`, onPointerDown: e => { if (e.button === 0) strike(midiOf(name)); },
       onClick: e => { if (e.detail === 0) strike(midiOf(name)); } };
   }
-  const flag = name => pressed === midiOf(name) ? "pressed" : name === target ? "target" : "";
+  const flag = name => pressed === midiOf(name) ? (attempt?.kind || "pressed") : name === target ? "target" : "";
   return <section className="panel keys-panel">
     <div className="panel-heading"><h2><Piano/> Klawiatura</h2><span className="small-hint"><Keyboard size={15}/> Kliknij klawisz lub użyj klawiatury</span></div>
     <div className="keys">{whites.map(shifted).map(name => <button key={name} className={`white-key ${flag(name)}`} {...keyProps(name)}><span>{noteLabel(name)}</span></button>)}
@@ -66,6 +66,9 @@ export default function Studio() {
   const live = useRef(null);
   live.current = { ...player, dialog, shift };
   useEffect(() => {
+    if (sheets.linkedSong) live.current.reset(sheets.linkedSong);
+  }, [sheets.linkedSong]);
+  useEffect(() => {
     const handler = event => {
       if (live.current.dialog || event.altKey || event.ctrlKey || event.metaKey || event.repeat || ["INPUT","SELECT","TEXTAREA"].includes(event.target.tagName)) return;
       const pitch = shortcuts[event.key.toLowerCase()];
@@ -82,8 +85,13 @@ export default function Studio() {
   const choose = selection => { player.reset(selection); setDialog(null); };
   const openDialog = name => { if (playing) player.play(); setDialog(name); };
   const count = countRemaining(view);
+  const attempt = view.attempt;
+  const playedName = attempt && noteLabel(pitchName(attempt.midi));
+  const verdict = attempt?.kind === "hit" ? `✓ Trafione · ${playedName}` :
+    attempt?.kind === "wrong" ? `✕ ${playedName} · zagraj ${noteLabel(pitchName(attempt.expected))}` :
+    attempt?.kind === "early" ? "Za wcześnie" : "";
   const status = view.listening ? (playing ? "Odsłuch" : "Odsłuch · pauza") : complete ? `W rytmie · ${view.hits.size}/${song.notes.length}` : !playing ? (view.started ? "Pauza" : "Gotowy do gry") :
-    waiting ? `Zagraj · ${noteLabel(note.name)}` : count ? `Odliczanie · ${count}` : view.feedback || "Grasz";
+    verdict || (waiting ? `Zagraj · ${noteLabel(note.name)}` : count ? `Odliczanie · ${count}` : view.feedback || "Grasz");
   const progress = Math.max(0,beat);
   const songTempo = song.tempos?.findLast(t => t.start <= beat)?.bpm ?? song.bpm;
   const fileButton = <div className="import-options">
@@ -123,11 +131,11 @@ export default function Studio() {
                 <button className="listen-button" aria-pressed={!!view.listening} onClick={player.listen}><Headphones size={15}/>{view.listening ? "Zakończ odsłuch" : "Posłuchaj"}</button>
                 <button className="icon-btn restart" aria-label="Zacznij od początku" title="Zacznij od początku" onClick={()=>player.reset()}><RotateCcw size={17}/></button>
                 <label className="speed"><Metronome size={15}/><select aria-label="Prędkość odtwarzania" value={speed} onChange={e=>player.changeSpeed(Number(e.target.value))}>{[.5,.75,1,1.25,1.5].map(s=><option key={s} value={s}>{s.toString().replace(".",",")}×</option>)}</select><ChevronDown size={12}/></label>
-                <span className={`play-status ${playing ? "live" : ""}`} role="status"><i className="dot"/>{status}</span>
+                <span className={`play-status ${playing ? "live" : ""}`} data-verdict={attempt?.kind} role="status"><i className="dot"/>{status}</span>
               </div>
             </div>
           </section>
-          <KeyboardPanel strike={player.strike} pressed={player.pressed} target={note.name} shift={shift}/>
+          <KeyboardPanel strike={player.strike} pressed={player.pressed} target={note.name} shift={shift} attempt={attempt}/>
         </div>
         <aside>
           <section className="panel library"><div className="panel-heading"><h2><ListMusic/>Biblioteka utworów</h2><span className="count">{library.length}</span></div>
@@ -146,7 +154,7 @@ export default function Studio() {
     <dialog ref={modal} onClose={()=>setDialog(null)} onClick={e=>{if(e.target===modal.current)setDialog(null);}}>
       <div className="dialog-inner"><div className="panel-heading"><h2>{dialog==="library"?<><ListMusic/>Biblioteka utworów</>:<><BookOpen/>Jak grać?</>}</h2><button className="icon-btn" aria-label="Zamknij" onClick={()=>setDialog(null)}><X size={18}/></button></div>
       {dialog==="library" ? <><SongList library={library} current={song.id} onChoose={choose}/>{fileButton}{sheets.message && <p role="status" className="sheet-status">{sheets.message}</p>}</> :
-        <div className="instructions"><p><strong>1. Wybierz instrument</strong>Włącz mikrofon i zezwól na dostęp, aby grać na pianinie. Użyj słuchawek przy włączonym podkładzie. Możesz też dotykać klawiszy na ekranie.</p><p><strong>2. Naciśnij „Zagraj”</strong>Po odliczeniu graj melodię z górnej pięciolinii, kiedy nuta dotrze do miętowej linii. Dolna pięciolinia pokazuje automatyczny podkład.</p><p><strong>3. Dobierz tryb</strong>„Nauka” zatrzymuje się po pominięciu nuty. Zagraj ją, żeby wrócić do rytmu. W trybie „Płynny” nuty przesuwają się w wybranym tempie.</p><p><strong>Palce prawej ręki</strong>1 to kciuk, a 5 to mały palec. Pogrubiona cyfra podpowiada zmianę pozycji dłoni. Trafiona nuta zmienia kolor na niebieski.</p><p className="shortcuts"><Keyboard size={16}/> Klawisze A S D F G H J odpowiadają nutom C4–H4. Spacja uruchamia lub wstrzymuje grę.</p></div>}
+        <div className="instructions"><p><strong>1. Wybierz instrument</strong>Włącz mikrofon i zezwól na dostęp, aby grać na pianinie. Użyj słuchawek przy włączonym podkładzie. Możesz też dotykać klawiszy na ekranie.</p><p><strong>2. Naciśnij „Zagraj”</strong>Po odliczeniu graj melodię z górnej pięciolinii, kiedy nuta dotrze do niebieskiej linii. Dolna pięciolinia pokazuje automatyczny podkład.</p><p><strong>3. Dobierz tryb</strong>„Nauka” zatrzymuje się po pominięciu nuty. Zagraj ją, żeby wrócić do rytmu. W trybie „Płynny” nuty przesuwają się w wybranym tempie.</p><p><strong>Palce prawej ręki</strong>1 to kciuk, a 5 to mały palec. Pogrubiona cyfra podpowiada zmianę pozycji dłoni. Niebieski oznacza trafienie. Po pomyłce nuta i naciśnięty klawisz błyskają na czerwono.</p><p className="shortcuts"><Keyboard size={16}/> Klawisze A S D F G H J odpowiadają nutom C4–H4. Spacja uruchamia lub wstrzymuje grę.</p></div>}
       </div>
     </dialog>
   </>;

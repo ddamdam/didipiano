@@ -24,17 +24,22 @@ function audio(bytes, id) {
   return new Response(bytes, { headers: { "Content-Type": "audio/midi", "Cache-Control": "private, no-store", "X-Score-Id": id } });
 }
 
-// Prepared exercises stay on the owner's server and can be opened from any of their devices.
+const published = [
+  { id: "interstellar", title: "Interstellar", author: "Hans Zimmer · oprac. Joyce Leong" },
+  { id: "time-easy", title: "Time · łatwy temat", author: "Hans Zimmer · Incepcja", cover: "elise" },
+  { id: "gladiator-easy", title: "Now We Are Free · łatwy temat", author: "Zimmer, Gerrard, Badelt · Gladiator", cover: "cat" },
+];
+
 export async function GET(request) {
   const query = new URL(request.url).searchParams;
-  const original = { id:"interstellar",title:"Interstellar",author:"Hans Zimmer · oprac. Joyce Leong" };
   let additions = [];
   try { additions = JSON.parse(await readFile(path.join(privateDir,"library.json"),"utf8")); }
   catch (error) { if (error.code !== "ENOENT") throw error; }
-  const catalog = [original, ...additions.filter(item => /^[a-z0-9-]+$/.test(item.id))];
+  const catalog = [...published, ...additions.filter(item => /^[a-z0-9-]+$/.test(item.id) && !published.some(song => song.id === item.id))];
   if (query.has("catalog")) return Response.json(catalog,{headers:{"Cache-Control":"private, no-store"}});
-  const id = query.get("id") ?? original.id;
+  const id = query.get("id") ?? published[0].id;
   if (!catalog.some(item => item.id === id)) return new Response(null,{status:404});
+  if (published.some(song => song.id === id)) return Response.redirect(new URL("/exercises/"+id+".mid", request.url),307);
   try { return audio(await readFile(path.join(privateDir,id+".mid")),id); }
   catch (error) { if (error.code === "ENOENT") return new Response(null,{status:204}); throw error; }
 }
