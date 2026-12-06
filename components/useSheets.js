@@ -1,11 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { songs as builtInSongs } from "../lib/music";
 
 function merge(library, incoming) {
   const unique = new Map([...library, ...incoming].map(song => [song.id, song]));
   return [...unique.values()];
 }
+
+export const beginner = { id:"interstellar-piano-beginner", title:"Interstellar — Piano Beginner", author:"Hans Zimmer · oprac. Piano Beginner", cover:"star" };
 
 export function useSheets() {
   const [library,setLibrary] = useState([]);
@@ -13,12 +16,36 @@ export function useSheets() {
   const [message,setMessage] = useState("");
   const [linkedSong,setLinkedSong] = useState(null);
   const active = useRef(false);
+  async function unlock(code) {
+    const response = await fetch("/api/beginner",{ method:"POST", headers:{"x-lesson-code":code.trim()} });
+    if (!response.ok) throw new Error(response.status === 403 ? "Sprawdź kod z prywatnego linku." : "Nie udało się pobrać utworu. Spróbuj ponownie.");
+    const { importMidi, savedExercises } = await import("../lib/importMidi");
+    const song = { ...importMidi(await response.arrayBuffer(), beginner.title), ...beginner };
+    setLibrary(old => merge(old,[song]));
+    await savedExercises(song).catch(() => {});
+    return song;
+  }
   useEffect(() => {
     let mounted = true;
     async function restore() {
       const { importMidi, savedExercises } = await import("../lib/importMidi");
       const link = new URLSearchParams(location.hash.slice(1)).get("piano-beginner");
+      const code = new URLSearchParams(location.hash.slice(1)).get("lekcja");
+      let requested = new URLSearchParams(location.search).get("utwor");
+      if (!requested) {
+        try { requested = localStorage.getItem("didi-last-song"); } catch { /* Storage is optional. */ }
+      }
       async function openPersonalScore() {
+        if (code) {
+          try {
+            const song = await unlock(code);
+            if (mounted) {
+              setLinkedSong(song);
+              history.replaceState(history.state,"","?utwor="+beginner.id);
+            }
+            return [song];
+          } catch (error) { if (mounted) setMessage(error.message); return []; }
+        }
         if (!link) return [];
         try {
           if (!/^[\w-]{1,1024}$/.test(link)) throw new Error();
@@ -57,14 +84,17 @@ export function useSheets() {
             return { ...importMidi(await file.arrayBuffer(), metadata.title), ...metadata };
           }));
           const songs = results.filter(r => r.status === "fulfilled" && r.value).map(r => r.value);
-          const requested = new URLSearchParams(location.search).get("utwor");
-          const selected = songs.find(song => song.id === requested);
-          if (!link && mounted && selected) setLinkedSong(selected);
           return songs;
         })
       ];
-      for (const result of await Promise.allSettled(tasks)) {
-        if (mounted && result.status === "fulfilled") setLibrary(old => merge(result.value,old));
+      const results = await Promise.allSettled(tasks);
+      if (!mounted) return;
+      const available = results.flatMap(result => result.status === "fulfilled" ? result.value : []);
+      setLibrary(old => merge(available,old));
+      if (!code && !link && requested) {
+        const selected = [...available,...builtInSongs].find(song => song.id === requested);
+        if (selected) setLinkedSong(selected);
+        else if (requested === beginner.id) setLinkedSong(beginner);
       }
     }
     restore().catch(() => {});
@@ -95,5 +125,5 @@ export function useSheets() {
       setMessage(error instanceof TypeError ? "Przerwano połączenie z serwerem. Wybierz plik ponownie." : error.message);
     } finally { active.current = false; setBusy(false); }
   }
-  return { library, busy, message, create, linkedSong };
+  return { library, busy, message, create, linkedSong, unlock };
 }

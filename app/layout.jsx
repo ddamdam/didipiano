@@ -6,7 +6,7 @@ import "@fontsource/noto-music/music-400.css";
 import "./studio.css";
 
 export const metadata = { title: "Didi Piano · Studio ćwiczeń", description: "Ćwicz grę na pianinie z interaktywną partyturą i podkładem." };
-export const viewport = { themeColor: "#111215" };
+export const viewport = { themeColor: "#193965", viewportFit:"cover" };
 export default function Layout({ children }) {
   return <html lang="pl"><body>{children}</body></html>;
 }

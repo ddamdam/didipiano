@@ -30,7 +30,7 @@ Aby przygotować je w lokalnej bibliotece, utwórz katalog `.local/sheets` i zap
 | `time-inception.pdf` | „Time” z *Incepcji*, takty 9–24 w uproszczeniu na melodię z basem, 64 BPM. [Nuty Anne Ku](https://www.anneku.com/scores/time_inception_easy_piano.pdf) |
 | `now-we-are-free.pdf` | „Now We Are Free” z *Gladiatora*, pierwsza fraza w tempie ćwiczebnym 96 BPM. Melodia pochodzi z partii fletu, a bas z partii marimby w opracowaniu Jorge Benayasa i Ester López. [Nuty Listen Play Create](https://listenplaycreate.wordpress.com/wp-content/uploads/2019/03/now-we-are-free-lisa-gerrard-hans-zimmer.pdf) |
 
-Po instalacji bibliotek odczytu partytur wykonaj `python -m pip install --target .tools/score-python pymupdf`, a następnie `python scripts/prepare-zimmer.py`. Odśwież bibliotekę w przeglądarce. Skrypt jest przeznaczony dla wskazanych wydań PDF. Publiczna biblioteka zawiera gotowe ćwiczenia „Interstellar”, „Time” i „Now We Are Free”. Kupiony aranż Piano Beginner otwiera się osobistym linkiem. Przeglądarka odczytuje nuty bezpośrednio z prywatnego linku i zapisuje je na urządzeniu.
+Po instalacji bibliotek odczytu partytur wykonaj `python -m pip install --target .tools/score-python pymupdf`, a następnie `python scripts/prepare-zimmer.py`. Odśwież bibliotekę w przeglądarce. Skrypt jest przeznaczony dla wskazanych wydań PDF. Publiczna biblioteka zawiera gotowe ćwiczenia „Interstellar”, „Time” i „Now We Are Free”. Kupiony aranż Piano Beginner otwiera się osobistym linkiem. Po otwarciu linku lub jednorazowym wpisaniu kodu przeglądarka pobiera ćwiczenie z Vercela i zapisuje je na urządzeniu. Bibliotekę otwiera przycisk z tytułem w lewym górnym rogu poziomego ekranu gry.
 
 ## Testy i brzmienie
 
