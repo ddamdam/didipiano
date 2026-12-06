@@ -18,18 +18,19 @@ export function usePractice() {
   const savedPractice = useRef(null);
   const mic = useRef(null);
   const micRequest = useRef(0);
+  const micPending = useRef(false);
   const [micStatus, setMicStatus] = useState("off");
   const [error, setError] = useState("");
   const [pressed, setPressed] = useState(null);
   const decay = useRef(null);
 
-  function audioContext() {
+  const audioContext = useCallback((resume = true) => {
     const Audio = window.AudioContext || window.webkitAudioContext;
     if (!Audio) { setError("Ta przeglądarka nie obsługuje dźwięku pianina."); return null; }
     if (!ctx.current) ctx.current = new Audio();
-    if (ctx.current.state !== "running") ctx.current.resume().catch(() => setError("Dotknij ponownie przycisku odtwarzania, aby włączyć dźwięk."));
+    if (resume && ctx.current.state !== "running") ctx.current.resume().catch(() => setError("Dotknij ponownie przycisku odtwarzania, aby włączyć dźwięk."));
     return ctx.current;
-  }
+  }, []);
   const silence = useCallback(() => {
     for (const voice of voices.current) voice.gain.disconnect();
     voices.current = [];
@@ -126,7 +127,7 @@ export function usePractice() {
     }, attempt ? 720 : 230);
     if (!previouslyWaiting && e.waiting) silence();
     sync();
-  }, [sync]);
+  }, [audioContext, silence, sync]);
 
   useEffect(() => {
     let frame, rendered = 0;
@@ -189,27 +190,27 @@ export function usePractice() {
     return () => {
       cancelAnimationFrame(frame); clearTimeout(decay.current);
       document.removeEventListener("visibilitychange", visibility);
-      micRequest.current++; mic.current?.(); mic.current = null;
       ctx.current?.close(); ctx.current = null;
     };
   }, [silence, sync, stopListening]);
 
-  async function toggleMic() {
-    setError("");
-    if (mic.current) { micRequest.current++; mic.current(); mic.current = null; setMicStatus("off"); return; }
-    if (micStatus === "loading") return;
+  const startMic = useCallback(async (automatic) => {
+    if (mic.current || micPending.current) return;
     if (!navigator.mediaDevices?.getUserMedia) {
-      setError("Mikrofon wymaga połączenia HTTPS lub localhost. Możesz też zagrać na klawiaturze ekranowej."); return;
+      if (!automatic) setError("Mikrofon wymaga połączenia HTTPS lub localhost. Możesz też zagrać na klawiaturze ekranowej.");
+      return;
     }
     const token = ++micRequest.current;
+    micPending.current = true;
     setMicStatus("loading");
     let stream;
     try {
-      const ac = audioContext();
-      if (!ac) throw new Error("audio");
       stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false } });
       if (token !== micRequest.current) { stream.getTracks().forEach(t => t.stop()); return; }
-      await ac.resume();
+      const ac = audioContext(false);
+      if (!ac) throw new Error("audio");
+      // Some mobile browsers resume Web Audio only on the first play or key tap.
+      if (ac.state !== "running") ac.resume().catch(() => {});
       const input = ac.createMediaStreamSource(stream), analyser = ac.createAnalyser();
       analyser.fftSize = 2048; input.connect(analyser);
       const data = new Float32Array(analyser.fftSize);
@@ -242,8 +243,28 @@ export function usePractice() {
       stream?.getTracks().forEach(track => track.stop());
       if (token !== micRequest.current) return;
       setMicStatus("off");
-      setError(err.name === "NotAllowedError" ? "Zezwól na mikrofon w ustawieniach przeglądarki lub zagraj na klawiaturze ekranowej." : "Nie udało się uruchomić mikrofonu. Sprawdź wejście audio lub użyj klawiatury ekranowej.");
+      if (!automatic) setError(err.name === "NotAllowedError" ? "Zezwól na mikrofon w ustawieniach przeglądarki lub zagraj na klawiaturze ekranowej." : "Nie udało się uruchomić mikrofonu. Sprawdź wejście audio lub użyj klawiatury ekranowej.");
+    } finally {
+      if (token === micRequest.current) micPending.current = false;
     }
+  }, [audioContext, strike]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => startMic(true), 0);
+    return () => {
+      clearTimeout(timer);
+      micRequest.current++;
+      micPending.current = false;
+      mic.current?.();
+      mic.current = null;
+    };
+  }, [startMic]);
+
+  function toggleMic() {
+    setError("");
+    if (mic.current) {
+      mic.current(); mic.current = null; setMicStatus("off");
+    } else startMic(false);
   }
   return { view, play, listen, reset, changeMode, changeSpeed, changeMetronome, changeBacking, seek, strike, pressed, micStatus, toggleMic, error, clearError: () => setError("") };
 }
