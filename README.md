@@ -32,6 +32,16 @@ Aby przygotować je w lokalnej bibliotece, utwórz katalog `.local/sheets` i zap
 
 Po instalacji bibliotek odczytu partytur wykonaj `python -m pip install --target .tools/score-python pymupdf`, a następnie `python scripts/prepare-zimmer.py`. Odśwież bibliotekę w przeglądarce. Skrypt jest przeznaczony dla wskazanych wydań PDF. Publiczna biblioteka zawiera gotowe ćwiczenia „Interstellar”, „Time” i „Now We Are Free”. Kupiony aranż Piano Beginner otwiera się osobistym linkiem. Po otwarciu linku lub jednorazowym wpisaniu kodu przeglądarka pobiera ćwiczenie z Vercela i zapisuje je na urządzeniu. Bibliotekę otwiera przycisk z tytułem w lewym górnym rogu poziomego ekranu gry.
 
+## Kolejne tematy do gry
+
+| Ćwiczenie | Fragment i tempo ćwiczebne | Materiał odniesienia |
+|---|---|---|
+| Davy Jones | 16 taktów tematu pozytywki, 3/4, ćwierćnuta = 84 | [Partytura Sophie Sauveterre](https://www.sophiesauveterre.com/wp-content/uploads/Davy-Jones-from-Pirates-of-the-Caribbean-Dead-Mans-Chest-Violin-and-Piano-Easy-Score-and-parts.pdf) |
+| He’s a Pirate | 12 taktów głównego tematu, 6/8, ćwierćnuta z kropką = 80 | [Opracowanie Dimitrisa Theologitisa](https://electricodysseas.com/wp-content/uploads/2020/11/Hes-A-Pirate-easy-Piano.pdf) |
+| Oogway Ascends | 8 taktów od wejścia melodii, 4/4, ćwierćnuta = 76 | [Opracowanie Patrika Pietschmanna](https://assets-global.website-files.com/5fcc62d86ada3843c072ce92/647897c8af3105a9809908ef_qLjLta8HZ7q4AWQmkGCwrkoHmkSX7f0i40B5E0WHeHo.pdf) |
+
+Każda lekcja zawiera pojedynczą linię melodyczną i uproszczony akompaniament fortepianowy.
+
 ## Testy i brzmienie
 
 Uruchom `node --test tests/*.test.mjs`, aby sprawdzić ocenianie rytmu i podpowiedzi palców. Informacje o użytych próbkach fortepianu znajdują się w [atrybucji Salamander Grand Piano](public/piano/CREDITS.txt).

@@ -28,6 +28,9 @@ const published = [
   { id: "interstellar", title: "Interstellar", author: "Hans Zimmer · oprac. Joyce Leong" },
   { id: "time-easy", title: "Time · łatwy temat", author: "Hans Zimmer · Incepcja", cover: "elise" },
   { id: "gladiator-easy", title: "Now We Are Free · łatwy temat", author: "Zimmer, Gerrard, Badelt · Gladiator", cover: "cat" },
+  { id: "davy-jones", title: "Davy Jones · temat pozytywki", author: "Hans Zimmer · Piraci z Karaibów: Skrzynia umarlaka", cover: "elise" },
+  { id: "hes-a-pirate", title: "He’s a Pirate · łatwy temat", author: "Hans Zimmer, Klaus Badelt, Geoff Zanelli · Piraci z Karaibów", cover: "frere" },
+  { id: "oogway-ascends", title: "Oogway Ascends · łatwy temat", author: "Hans Zimmer, John Powell, Henry Jackman · Kung Fu Panda", cover: "star" },
 ];
 
 export async function GET(request) {
@@ -39,7 +42,9 @@ export async function GET(request) {
   if (query.has("catalog")) return Response.json(catalog,{headers:{"Cache-Control":"private, no-store"}});
   const id = query.get("id") ?? published[0].id;
   if (!catalog.some(item => item.id === id)) return new Response(null,{status:404});
-  if (published.some(song => song.id === id)) return Response.redirect(new URL("/exercises/"+id+".mid", request.url),307);
+  if (published.some(song => song.id === id)) return new Response(null, {
+    status:307, headers:{ Location:"/exercises/"+id+".mid" }
+  });
   try { return audio(await readFile(path.join(privateDir,id+".mid")),id); }
   catch (error) { if (error.code === "ENOENT") return new Response(null,{status:204}); throw error; }
 }
