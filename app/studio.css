@@ -36,7 +36,9 @@ h2,p { margin:0 }
 .timeline::-webkit-slider-runnable-track { height:4px; background:linear-gradient(to right,#b5f8ff var(--done),#142f5666 var(--done)) }
 .timeline::-webkit-slider-thumb { appearance:none;width:9px;height:4px;background:white }
 .timeline::-moz-range-track { height:4px;background:#18385e }.timeline::-moz-range-progress {background:#b5f8ff}
-.score-svg { min-height:0; margin:0 0 0 1.5cqw; align-self:stretch }
+.score-svg { min-height:0; min-width:0; padding:0; margin:0 0 0 1.5cqw; align-self:stretch; touch-action:manipulation; user-select:none; -webkit-tap-highlight-color:transparent }
+@font-face { font-family:"Bravura"; src:url("/notation/Bravura.woff2") format("woff2"); font-display:block }
+.music-glyph { font:normal 36px Bravura; stroke:none }
 .score-svg svg { display:block;width:100%;height:100%;overflow:hidden }
 .lesson-info { display:flex;justify-content:space-between;align-items:center;padding:0 3cqw clamp(4px,1.5cqh,16px);min-height:23px;color:#edffff;gap:14px }
 .play-status,.time { background:#12335291;border-radius:18px;padding:3px 12px;font-size:clamp(11px,1.7cqh,15px);font-weight:600 }

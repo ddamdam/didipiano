@@ -100,7 +100,7 @@ export default function Studio() {
           <button title="Ustawienia gry" aria-label="Ustawienia gry" onClick={()=>open("settings")}><Settings2/></button>
         </div>
       </header>
-      <Score view={view}/>
+      <Score view={view} onToggle={player.play}/>
       <div className="lesson-info"><span className="play-status" data-verdict={attempt?.kind} role="status">{status}</span>
         <span className="time">{timeLabel(progress*60/(song.bpm*speed))} / {duration}</span>
       </div>
