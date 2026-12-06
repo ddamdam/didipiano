@@ -2,13 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { detectPitch, pianoNote, tone, warmPiano } from "../lib/audio";
-import { bassNotes, midiOf, songs } from "../lib/music";
+import { bassNotes, midiOf } from "../lib/music";
 
 import { advance, begin, countRemaining, initialPosition, judge } from "../lib/rhythm.mjs";
 
-export function usePractice() {
+export function usePractice(initialSong) {
   const engine = useRef(null);
-  if (!engine.current) engine.current = { ...initialPosition(songs[0]), guided: true, backing: true, metronome:false, speed: 1 };
+  if (!engine.current) engine.current = { ...initialPosition(initialSong), guided: true, backing: true, metronome:false, speed: 1 };
   const [view, setView] = useState(() => ({ ...engine.current }));
   const sync = useCallback(() => setView({ ...engine.current }), []);
   const ctx = useRef(null);

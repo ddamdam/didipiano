@@ -1,14 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { songs as builtInSongs } from "../lib/music";
 
 function merge(library, incoming) {
   const unique = new Map([...library, ...incoming].map(song => [song.id, song]));
   return [...unique.values()];
 }
 
-export const beginner = { id:"interstellar-piano-beginner", title:"Interstellar — Piano Beginner", author:"Hans Zimmer · oprac. Piano Beginner", cover:"star" };
+export const beginner = { id:"interstellar-piano-beginner", title:"Interstellar â€” Piano Beginner", author:"Hans Zimmer Â· oprac. Piano Beginner", cover:"star", durationSeconds:123 };
 
 export function useSheets() {
   const [library,setLibrary] = useState([]);
@@ -18,7 +17,7 @@ export function useSheets() {
   const active = useRef(false);
   async function unlock(code) {
     const response = await fetch("/api/beginner",{ method:"POST", headers:{"x-lesson-code":code.trim()} });
-    if (!response.ok) throw new Error(response.status === 403 ? "Sprawdź kod z prywatnego linku." : "Nie udało się pobrać utworu. Spróbuj ponownie.");
+    if (!response.ok) throw new Error(response.status === 403 ? "SprawdĹş kod z prywatnego linku." : "Nie udaĹ‚o siÄ™ pobraÄ‡ utworu. SprĂłbuj ponownie.");
     const { importMidi, savedExercises } = await import("../lib/importMidi");
     const song = { ...importMidi(await response.arrayBuffer(), beginner.title), ...beginner };
     setLibrary(old => merge(old,[song]));
@@ -53,7 +52,7 @@ export function useSheets() {
           const stream = new Blob([raw]).stream().pipeThrough(new DecompressionStream("gzip"));
           const midi = await new Response(stream).arrayBuffer();
           if (midi.byteLength !== 2138) throw new Error();
-          const song = { ...importMidi(midi,"Interstellar — Piano Beginner"), id:"interstellar-piano-beginner", author:"Hans Zimmer · oprac. Piano Beginner" };
+          const song = { ...importMidi(midi,"Interstellar â€” Piano Beginner"), id:"interstellar-piano-beginner", author:"Hans Zimmer Â· oprac. Piano Beginner" };
           if (mounted) setLinkedSong(song);
           try {
             await savedExercises(song);
@@ -61,7 +60,7 @@ export function useSheets() {
           } catch { /* The personal link still works when storage is unavailable. */ }
           return [song];
         } catch {
-          if (mounted) setMessage("Nie udało się otworzyć kupionego aranżu. Otwórz ponownie pełny link z kodu QR.");
+          if (mounted) setMessage("Nie udaĹ‚o siÄ™ otworzyÄ‡ kupionego aranĹĽu. OtwĂłrz ponownie peĹ‚ny link z kodu QR.");
           return [];
         }
       }
@@ -92,7 +91,7 @@ export function useSheets() {
       const available = results.flatMap(result => result.status === "fulfilled" ? result.value : []);
       setLibrary(old => merge(available,old));
       if (!code && !link && requested) {
-        const selected = [...available,...builtInSongs].find(song => song.id === requested);
+        const selected = available.find(song => song.id === requested);
         if (selected) setLinkedSong(selected);
         else if (requested === beginner.id) setLinkedSong(beginner);
       }
@@ -106,23 +105,23 @@ export function useSheets() {
     if (file.size > 30 * 1024 * 1024) { setMessage("Wybierz plik o rozmiarze do 30 MB."); return; }
     active.current = true;
     setBusy(true);
-    setMessage("Odczytuję pięciolinie i tworzę ćwiczenie. Wielostronicowy PDF może zająć kilka minut.");
+    setMessage("OdczytujÄ™ piÄ™ciolinie i tworzÄ™ Ä‡wiczenie. Wielostronicowy PDF moĹĽe zajÄ…Ä‡ kilka minut.");
     try {
       const { importMidi, savedExercises } = await import("../lib/importMidi");
       const response = await fetch("/api/sheets",{method:"POST",body:file});
       if (!response.ok) {
         const details = await response.json().catch(() => ({}));
-        throw new Error(details.message || "Nie udało się odczytać pliku. Spróbuj ponownie.");
+        throw new Error(details.message || "Nie udaĹ‚o siÄ™ odczytaÄ‡ pliku. SprĂłbuj ponownie.");
       }
       const title = file.name.replace(/\.[^.]+$/,"") || "Moje nuty";
       const song = { ...importMidi(await response.arrayBuffer(),title),
         title, id:"sheet-"+response.headers.get("X-Score-Id"), author:"Z Twojej partytury" };
       setLibrary(old => merge(old,[song]));
-      try { await savedExercises(song); setMessage("Ćwiczenie jest gotowe. Naciśnij „Zagraj”."); }
-      catch { setMessage("Ćwiczenie jest gotowe w tej sesji. Brak miejsca na zapis w bibliotece."); }
+      try { await savedExercises(song); setMessage("Ä†wiczenie jest gotowe. NaciĹ›nij â€žZagrajâ€ť."); }
+      catch { setMessage("Ä†wiczenie jest gotowe w tej sesji. Brak miejsca na zapis w bibliotece."); }
       return song;
     } catch (error) {
-      setMessage(error instanceof TypeError ? "Przerwano połączenie z serwerem. Wybierz plik ponownie." : error.message);
+      setMessage(error instanceof TypeError ? "Przerwano poĹ‚Ä…czenie z serwerem. Wybierz plik ponownie." : error.message);
     } finally { active.current = false; setBusy(false); }
   }
   return { library, busy, message, create, linkedSong, unlock };

@@ -21,26 +21,18 @@ Nuta i naciśnięty klawisz świecą na czerwono po błędnym dźwięku i na nie
 
 Na komputerze z Windows i Pythonem 3.11 uruchom w PowerShellu `./scripts/setup-score-reader.ps1`. Skrypt pobiera lokalny silnik Audiveris i biblioteki odczytu partytur. W aplikacji wybierz **Wgraj nuty** i podaj PDF, JPG lub PNG. Utworzone ćwiczenia są przechowywane w pamięci przeglądarki. Rozpoznawanie skanów może wymagać sprawdzenia rytmu i wysokości dźwięków.
 
-## Dwa łatwe tematy filmowe
+## Biblioteka utworów
 
-Aby przygotować je w lokalnej bibliotece, utwórz katalog `.local/sheets` i zapisz w nim dwa pliki źródłowe.
+Podane czasy dotyczą tempa 1×, od początku utworu do wybrzmienia ostatniej zapisanej nuty. Utwory w katalogu mają co najmniej 60 sekund.
 
-| Plik | Opracowanie i ćwiczenie |
-|---|---|
-| `time-inception.pdf` | „Time” z *Incepcji*, takty 9–24 w uproszczeniu na melodię z basem, 64 BPM. [Nuty Anne Ku](https://www.anneku.com/scores/time_inception_easy_piano.pdf) |
-| `now-we-are-free.pdf` | „Now We Are Free” z *Gladiatora*, pierwsza fraza w tempie ćwiczebnym 96 BPM. Melodia pochodzi z partii fletu, a bas z partii marimby w opracowaniu Jorge Benayasa i Ester López. [Nuty Listen Play Create](https://listenplaycreate.wordpress.com/wp-content/uploads/2019/03/now-we-are-free-lisa-gerrard-hans-zimmer.pdf) |
-
-Po instalacji bibliotek odczytu partytur wykonaj `python -m pip install --target .tools/score-python pymupdf`, a następnie `python scripts/prepare-zimmer.py`. Odśwież bibliotekę w przeglądarce. Skrypt jest przeznaczony dla wskazanych wydań PDF. Publiczna biblioteka zawiera gotowe ćwiczenia „Interstellar”, „Time” i „Now We Are Free”. Kupiony aranż Piano Beginner otwiera się osobistym linkiem. Po otwarciu linku lub jednorazowym wpisaniu kodu przeglądarka pobiera ćwiczenie z Vercela i zapisuje je na urządzeniu. Bibliotekę otwiera przycisk z tytułem w lewym górnym rogu poziomego ekranu gry.
-
-## Kolejne tematy do gry
-
-| Ćwiczenie | Fragment i tempo ćwiczebne | Materiał odniesienia |
+| Aranż | Czas | Materiał odniesienia |
 |---|---|---|
-| Davy Jones | 16 taktów tematu pozytywki, 3/4, ćwierćnuta = 84 | [Partytura Sophie Sauveterre](https://www.sophiesauveterre.com/wp-content/uploads/Davy-Jones-from-Pirates-of-the-Caribbean-Dead-Mans-Chest-Violin-and-Piano-Easy-Score-and-parts.pdf) |
-| He’s a Pirate | 12 taktów głównego tematu, 6/8, ćwierćnuta z kropką = 80 | [Opracowanie Dimitrisa Theologitisa](https://electricodysseas.com/wp-content/uploads/2020/11/Hes-A-Pirate-easy-Piano.pdf) |
-| Oogway Ascends | 8 taktów od wejścia melodii, 4/4, ćwierćnuta = 76 | [Opracowanie Patrika Pietschmanna](https://assets-global.website-files.com/5fcc62d86ada3843c072ce92/647897c8af3105a9809908ef_qLjLta8HZ7q4AWQmkGCwrkoHmkSX7f0i40B5E0WHeHo.pdf) |
-
-Każda lekcja zawiera pojedynczą linię melodyczną i uproszczony akompaniament fortepianowy.
+| Interstellar | 3:34 | [Joyce Leong](https://joycemusic1.com/wp-content/uploads/2016/08/interstellar-main-theme.pdf) |
+| Interstellar — Piano Beginner | 2:03 | Kupiony aranż dostępny z prywatnego linku lub po wpisaniu kodu. |
+| Time | 1:00 | [Nuty Anne Ku](https://www.anneku.com/scores/time_inception_easy_piano.pdf) |
+| Davy Jones | 1:05 | [Partytura Sophie Sauveterre](https://www.sophiesauveterre.com/wp-content/uploads/Davy-Jones-from-Pirates-of-the-Caribbean-Dead-Mans-Chest-Violin-and-Piano-Easy-Score-and-parts.pdf). Aranż ćwiczebny obejmuje 32 takty z rozwiniętym podkładem w drugiej części. |
+| He’s a Pirate | 1:22 | [Opracowanie Dimitrisa Theologitisa](https://electricodysseas.com/wp-content/uploads/2020/11/Hes-A-Pirate-easy-Piano.pdf). 55 taktów ze wstępem, głównym tematem i przejściem do 3/4. |
+| Oogway Ascends | 1:24 | [Opracowanie Patrika Pietschmanna](https://assets-global.website-files.com/5fcc62d86ada3843c072ce92/647897c8af3105a9809908ef_qLjLta8HZ7q4AWQmkGCwrkoHmkSX7f0i40B5E0WHeHo.pdf). 28 taktów w uproszczonym układzie na melodię i akompaniament. |
 
 ## Testy i brzmienie
 

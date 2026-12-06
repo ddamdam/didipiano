@@ -1,3 +1,5 @@
+import { Midi } from "@tonejs/midi";
+import { minimumSongSeconds, published } from "../../../lib/catalog.mjs";
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
@@ -24,21 +26,19 @@ function audio(bytes, id) {
   return new Response(bytes, { headers: { "Content-Type": "audio/midi", "Cache-Control": "private, no-store", "X-Score-Id": id } });
 }
 
-const published = [
-  { id: "interstellar", title: "Interstellar", author: "Hans Zimmer · oprac. Joyce Leong" },
-  { id: "time-easy", title: "Time · łatwy temat", author: "Hans Zimmer · Incepcja", cover: "elise" },
-  { id: "gladiator-easy", title: "Now We Are Free · łatwy temat", author: "Zimmer, Gerrard, Badelt · Gladiator", cover: "cat" },
-  { id: "davy-jones", title: "Davy Jones · temat pozytywki", author: "Hans Zimmer · Piraci z Karaibów: Skrzynia umarlaka", cover: "elise" },
-  { id: "hes-a-pirate", title: "He’s a Pirate · łatwy temat", author: "Hans Zimmer, Klaus Badelt, Geoff Zanelli · Piraci z Karaibów", cover: "frere" },
-  { id: "oogway-ascends", title: "Oogway Ascends · łatwy temat", author: "Hans Zimmer, John Powell, Henry Jackman · Kung Fu Panda", cover: "star" },
-];
-
 export async function GET(request) {
   const query = new URL(request.url).searchParams;
   let additions = [];
   try { additions = JSON.parse(await readFile(path.join(privateDir,"library.json"),"utf8")); }
   catch (error) { if (error.code !== "ENOENT") throw error; }
-  const catalog = [...published, ...additions.filter(item => /^[a-z0-9-]+$/.test(item.id) && !published.some(song => song.id === item.id))];
+  const local = additions.filter(item => /^[a-z0-9-]+$/.test(item.id) && !published.some(song => song.id === item.id));
+  const eligible = await Promise.all(local.map(async item => {
+    try {
+      const file = await readFile(path.join(privateDir,item.id+".mid"));
+      return new Midi(file).duration >= minimumSongSeconds ? item : null;
+    } catch { return null; }
+  }));
+  const catalog = [...published, ...eligible.filter(Boolean)];
   if (query.has("catalog")) return Response.json(catalog,{headers:{"Cache-Control":"private, no-store"}});
   const id = query.get("id") ?? published[0].id;
   if (!catalog.some(item => item.id === id)) return new Response(null,{status:404});

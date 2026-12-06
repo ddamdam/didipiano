@@ -6,7 +6,7 @@ import Score from "./Score";
 import { usePractice } from "./usePractice";
 import { beginner, useSheets } from "./useSheets";
 import { useFullScreen } from "./useFullScreen";
-import { midiOf, noteLabel, pitchName, songs, timeLabel } from "../lib/music";
+import { midiOf, noteLabel, pitchName, timeLabel } from "../lib/music";
 import { countRemaining } from "../lib/rhythm.mjs";
 
 // Chromatic shortcuts starting at G3, with adjacent rows for the black keys.
@@ -28,8 +28,8 @@ function Keyboard({ strike, pressed, target, shift, attempt }) {
     {white.map((m,i)=>white[i+1]===m+2 ? key(m+1,true,i) : null)}</section>;
 }
 
-export default function Studio() {
-  const player=usePractice(), sheets=useSheets(), fullscreen=useFullScreen();
+export default function Studio({ initialSong }) {
+  const player=usePractice(initialSong), sheets=useSheets(), fullscreen=useFullScreen();
   const {view,micStatus}=player;
   const {song,playing,listening,waiting,attempt,beat,speed}=view;
   const note=song.notes[Math.min(view.index,song.notes.length-1)];
@@ -37,7 +37,7 @@ export default function Studio() {
   const [dialog,setDialog]=useState(null), [code,setCode]=useState(""), [unlockError,setUnlockError]=useState(""), [unlocking,setUnlocking]=useState(false);
   const modal=useRef(null), fileInput=useRef(null), live=useRef(null);
   const purchased=sheets.library.find(s=>s.id===beginner.id);
-  const library=[purchased||beginner,...sheets.library.filter(s=>s.id!==beginner.id),...songs];
+  const library=[purchased||beginner,initialSong,...sheets.library.filter(s=>s.id!==beginner.id && s.id!==initialSong.id)];
   function choose(s) {
     if (!s.notes) {setUnlockError("");setDialog("unlock");return;}
     try { localStorage.setItem("didi-last-song",s.id); } catch { /* Storage is optional. */ }
@@ -113,7 +113,7 @@ export default function Studio() {
       <div className="dialog-content">
         <div className="dialog-heading"><h2 id="dialog-title">{({library:"Biblioteka utworów",settings:"Ustawienia gry",help:"Jak grać?",unlock:beginner.title})[dialog]}</h2><button aria-label="Zamknij" onClick={()=>setDialog(null)}><X/></button></div>
         {dialog==="library" && <><div className="song-list">{library.map(s=><button key={s.id} className="song-row" onClick={()=>choose(s)} aria-pressed={song.id===s.id}>
-          <img src={`/${s.cover??s.id}-cover.webp`} alt="" width="42" height="42"/><span><strong>{s.title}</strong><small>{s.author}</small></span>{song.id===s.id?<Check/>:s.notes?<ChevronRight/>:<LockKeyhole/>}
+          <img src={`/${s.cover??s.id}-cover.webp`} alt="" width="42" height="42"/><span><strong>{s.title}</strong><small>{s.author} · {timeLabel(s.notes ? s.beats*60/s.bpm : s.durationSeconds)}</small></span>{song.id===s.id?<Check/>:s.notes?<ChevronRight/>:<LockKeyhole/>}
         </button>)}</div><button className="wide" disabled={sheets.busy} onClick={()=>fileInput.current.click()}><Upload/>{sheets.busy?"Odczytuję nuty…":"Wgraj nuty z PDF lub zdjęcia"}</button>{sheets.message && <p role="status">{sheets.message}</p>}</>}
         {dialog==="unlock" && <form onSubmit={unlock}><p>Otwórz swój prywatny link lub wpisz kod dostępu do kupionego aranżu. Utwór zapisze się na tym urządzeniu.</p><label>Kod do utworu<input required autoCapitalize="none" spellCheck={false} value={code} onChange={e=>setCode(e.target.value)}/></label>
           {unlockError&&<p role="alert">{unlockError}</p>}<button className="wide primary" disabled={unlocking}>{unlocking?"Otwieram…":"Otwórz utwór"}</button></form>}

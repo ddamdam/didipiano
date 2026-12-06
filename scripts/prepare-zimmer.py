@@ -1,4 +1,4 @@
-"""Build the beginner themes from the two freely downloadable teaching scores listed in README."""
+"""Build the minute-long Time exercise from the teaching score listed in README."""
 import json
 import sys
 from pathlib import Path
@@ -43,50 +43,6 @@ def time_theme(page):
     return hands
 
 
-def classroom_bars(page):
-    # These separate engraved parts use filled vector paths for staff lines and noteheads.
-    paths = page.get_drawings()
-    lines = [p["rect"] for p in paths if p["rect"].width>29 and .3<p["rect"].height<.9]
-    heights = sorted({round(r.y0,1) for r in lines})
-    bars = []
-    for line in (0,5):
-        bottom = heights[line+4]
-        half_space = (bottom-heights[line])/8
-        boundaries = sorted((r.x0,r.x1) for r in lines if abs(r.y0-bottom)<.1)
-        for left,right in boundaries[1:]:
-            columns = {}
-            for shape in paths:
-                r = shape["rect"]
-                x,y = (r.x0+r.x1)/2,(r.y0+r.y1)/2
-                if not (left<x<right and bottom-10*half_space<y<bottom+3*half_space):
-                    continue
-                if len(shape["items"]) not in (8,15,17) or not (6.8<r.width<11 and 5<r.height<7):
-                    continue
-                key = pitch(30+round((bottom-y)/half_space),{6:-1})
-                columns.setdefault(round(x),[]).append(key)
-            bars.append([min(values) for _,values in sorted(columns.items())])
-            if len(bars)==8:
-                return bars
-
-
-def gladiator_theme(doc):
-    melody, bass = [], []
-    for i, keys in enumerate(classroom_bars(doc[2])):
-        lengths = [1] if i==0 else [3,1] if i<6 else [4]
-        if len(keys)!=len(lengths):
-            raise ValueError(f"Unexpected melody in bar {i+1}: {keys}")
-        start = i*4 + (3 if i==0 else 0)
-        for key,length in zip(keys,lengths):
-            melody.append((start,length,key))
-            start += length
-    for i, keys in enumerate(classroom_bars(doc[4])):
-        if i and not keys:
-            raise ValueError(f"Missing accompaniment in bar {i+1}")
-        if keys:
-            bass.append((i*4,4,keys[0]-12))
-    return melody,bass
-
-
 def save(name, bpm, hands):
     score = stream.Score()
     for events in hands:
@@ -103,11 +59,8 @@ def save(name, bpm, hands):
 if __name__ == "__main__":
     with fitz.open(LOCAL/"sheets/time-inception.pdf") as doc:
         save("time-easy",64,time_theme(doc[0]))
-    with fitz.open(LOCAL/"sheets/now-we-are-free.pdf") as doc:
-        save("gladiator-easy",96,gladiator_theme(doc))
     entries = [
         {"id":"time-easy","title":"Time · łatwy temat","author":"Hans Zimmer · Incepcja","cover":"elise"},
-        {"id":"gladiator-easy","title":"Now We Are Free · łatwy temat","author":"Zimmer, Gerrard, Badelt · Gladiator","cover":"cat"}
     ]
     catalog = LOCAL/"library.json"
     existing = json.loads(catalog.read_text("utf-8-sig")) if catalog.exists() else []
