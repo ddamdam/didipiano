@@ -30,7 +30,9 @@ test("a missed deadline pauses learning, and a correction restarts the pulse", (
   judge(state,64,2000);
   advance(state,2120);
   assert.equal(state.waiting,false);
-  advance(state,2160);
+  advance(state,2260);
+  assert.equal(state.waiting,false);
+  advance(state,2340);
   assert.equal(state.waiting,true);
   advance(state,4000);
   assert.equal(state.beat,0);
@@ -39,6 +41,24 @@ test("a missed deadline pauses learning, and a correction restarts the pulse", (
   assert.equal(state.recovered.size,1);
   judge(state,60,4600);
   assert.equal(state.hits.size,1);
+});
+
+test("guided mode accepts a slightly late attack without rewinding the score or shifting the next beat", () => {
+  const state = practice();
+  advance(state, 2190);
+  assert.equal(state.displayBeat, 0);
+  judge(state, 60, 2240);
+  assert.equal(state.waiting, false);
+  assert.equal(state.recovered.size, 0);
+  const positions = [state.displayBeat];
+  for (const time of [2260, 2300, 2350, 2400, 2450, 2500]) {
+    advance(state, time);
+    positions.push(state.displayBeat);
+  }
+  assert.deepEqual(positions, positions.slice().sort((a,b) => a-b));
+  judge(state, 60, 2500);
+  assert.equal(state.hits.size, 2);
+  assert.ok(Math.abs(state.beat - 1) < .0001);
 });
 
 test("continuous playback grades onsets and runs through missed notes", () => {

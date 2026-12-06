@@ -28,7 +28,7 @@ Podane czasy dotyczą tempa 1×, od początku utworu do wybrzmienia ostatniej za
 | Aranż | Czas | Materiał odniesienia |
 |---|---|---|
 | Interstellar | 3:34 | [Joyce Leong](https://joycemusic1.com/wp-content/uploads/2016/08/interstellar-main-theme.pdf) |
-| Interstellar — Piano Beginner | 2:03 | Kupiony aranż dostępny z prywatnego linku lub po wpisaniu kodu. |
+| Interstellar — Piano Beginner | 2:03 | Aranż Piano Beginner dostępny bezpośrednio w bibliotece. |
 | Time | 1:00 | [Nuty Anne Ku](https://www.anneku.com/scores/time_inception_easy_piano.pdf) |
 | Davy Jones | 1:05 | [Partytura Sophie Sauveterre](https://www.sophiesauveterre.com/wp-content/uploads/Davy-Jones-from-Pirates-of-the-Caribbean-Dead-Mans-Chest-Violin-and-Piano-Easy-Score-and-parts.pdf). Aranż ćwiczebny obejmuje 32 takty z rozwiniętym podkładem w drugiej części. |
 | He’s a Pirate | 1:22 | [Opracowanie Dimitrisa Theologitisa](https://electricodysseas.com/wp-content/uploads/2020/11/Hes-A-Pirate-easy-Piano.pdf). 55 taktów ze wstępem, głównym tematem i przejściem do 3/4. |

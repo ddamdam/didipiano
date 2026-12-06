@@ -38,10 +38,14 @@ export async function GET(request) {
       return new Midi(file).duration >= minimumSongSeconds ? item : null;
     } catch { return null; }
   }));
-  const catalog = [...published, ...eligible.filter(Boolean)];
+  const hosted = process.env.DIDI_BEGINNER_EXERCISE;
+  const beginner = { id:"interstellar-piano-beginner", title:"Interstellar — Piano Beginner", author:"Hans Zimmer · oprac. Piano Beginner", cover:"star" };
+  const catalog = [...published, ...(hosted ? [beginner] : []),
+    ...eligible.filter(item => item && !(hosted && item.id === beginner.id))];
   if (query.has("catalog")) return Response.json(catalog,{headers:{"Cache-Control":"private, no-store"}});
   const id = query.get("id") ?? published[0].id;
   if (!catalog.some(item => item.id === id)) return new Response(null,{status:404});
+  if (hosted && id === beginner.id) return audio(Buffer.from(JSON.parse(hosted).data,"base64"),id);
   if (published.some(song => song.id === id)) return new Response(null, {
     status:307, headers:{ Location:"/exercises/"+id+".mid" }
   });

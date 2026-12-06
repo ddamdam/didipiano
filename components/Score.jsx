@@ -102,7 +102,7 @@ export default function Score({view,onToggle}) {
     observer.observe(ref.current);
     return ()=>observer.disconnect();
   },[]);
-  const {song,beat,index}=view;
+  const {song,displayBeat:beat,index}=view;
   const hints=useMemo(()=>rightHandHints(song.notes),[song]);
   const treble=useMemo(()=>engraveStaff(song,song.notes),[song]);
   const bass=useMemo(()=>engraveStaff(song,song.backingNotes??song.bars.flatMap(bassNotes),true),[song]);

@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { detectPitch, pianoNote, tone, warmPiano } from "../lib/audio";
+import { pianoNote, tone, warmPiano } from "../lib/audio";
+import { createPitchDetector, createNoteTracker } from "../lib/pitch.mjs";
 import { bassNotes, midiOf } from "../lib/music";
 
 import { advance, begin, countRemaining, initialPosition, judge } from "../lib/rhythm.mjs";
@@ -21,6 +22,7 @@ export function usePractice(initialSong) {
   const micPending = useRef(false);
   const [micStatus, setMicStatus] = useState("off");
   const [error, setError] = useState("");
+  const [heard,setHeard] = useState(null);
   const [pressed, setPressed] = useState(null);
   const decay = useRef(null);
 
@@ -101,6 +103,7 @@ export function usePractice(initialSong) {
     const e = engine.current;
     const index = Math.max(0, e.song.notes.findLastIndex(note => note.start <= beat));
     e.index = index; e.beat = e.song.notes[index].start;
+    e.displayBeat = e.beat;
     e.complete = false; e.feedback = ""; e.attempt = null; e.started = true;
     for (const result of [e.hits, e.missed, e.recovered]) {
       for (const i of result) if (i >= index) result.delete(i);
@@ -114,7 +117,6 @@ export function usePractice(initialSong) {
     if (!fromMic) pianoNote(audioContext(), midi, 0.75);
     setPressed(midi);
     clearTimeout(decay.current);
-    const previouslyWaiting = e.waiting;
     if (e.playing && !e.listening) judge(e, midi, performance.now());
     const attempt = e.attempt;
     decay.current = setTimeout(() => {
@@ -125,9 +127,8 @@ export function usePractice(initialSong) {
         sync();
       }
     }, attempt ? 720 : 230);
-    if (!previouslyWaiting && e.waiting) silence();
     sync();
-  }, [audioContext, silence, sync]);
+  }, [audioContext, sync]);
 
   useEffect(() => {
     let frame, rendered = 0;
@@ -146,8 +147,8 @@ export function usePractice(initialSong) {
         }
         e.clickNumber = click;
         if (e.complete && e.listening) stopListening();
-        else if (e.waiting || e.complete) silence();
-        else if (e.beat >= 0 && ctx.current?.state === "running") {
+        else if (e.complete) silence();
+        else if (!e.waiting && e.beat >= 0 && ctx.current?.state === "running") {
           const sound = (n,volume) => {
             const remaining = (n.start + n.duration - e.beat) * 60 / (e.song.bpm * e.speed);
             if (remaining <= 0.015) return;
@@ -212,24 +213,23 @@ export function usePractice(initialSong) {
       // Some mobile browsers resume Web Audio only on the first play or key tap.
       if (ac.state !== "running") ac.resume().catch(() => {});
       const input = ac.createMediaStreamSource(stream), analyser = ac.createAnalyser();
-      analyser.fftSize = 2048; input.connect(analyser);
+      analyser.fftSize = 2 ** Math.ceil(Math.log2(ac.sampleRate * .075));
+      input.connect(analyser);
       const data = new Float32Array(analyser.fftSize);
-      let frame, candidate = null, active = null, stable = 0, quiet = 0, floor = 1, lastHit = 0;
+      const detect=createPitchDetector(ac.sampleRate,data.length);
+      const trackNote=createNoteTracker();
+      let frame, displayed=null;
       function listen(now) {
         analyser.getFloatTimeDomainData(data);
-        const { midi, rms } = detectPitch(data, ac.sampleRate);
-        if (midi === null) {
-          if (++quiet >= 2) { active = null; stable = 0; }
-        } else {
-          quiet = 0;
-          stable = candidate === midi ? stable + 1 : 1;
-          candidate = midi;
-          floor = Math.min(floor, rms);
-          const newAttack = now - lastHit > 145 && rms > floor * 1.65;
-          if (stable >= 2 && (active !== midi || newAttack)) {
-            strike(midi, true); active = midi; lastHit = now; floor = rms;
-          }
+        const {midi,rms}=detect(data);
+        const reading=trackNote(midi,rms,now);
+        if (reading.midi!==displayed) {
+          displayed=reading.midi;
+          setHeard(previous => reading.midi===null
+            ? (previous && {...previous,active:false})
+            : {midi:reading.midi,active:true});
         }
+        if (reading.strike) strike(reading.midi,true);
         frame = requestAnimationFrame(listen);
       }
       const stop = () => {
@@ -237,7 +237,7 @@ export function usePractice(initialSong) {
         stream.getTracks().forEach(track => { track.onended = null; track.stop(); });
       };
       mic.current = stop;
-      stream.getAudioTracks()[0].onended = () => { stop(); mic.current = null; setMicStatus("off"); };
+      stream.getAudioTracks()[0].onended = () => { setHeard(null); stop(); mic.current = null; setMicStatus("off"); };
       frame = requestAnimationFrame(listen); setMicStatus("on");
     } catch (err) {
       stream?.getTracks().forEach(track => track.stop());
@@ -263,8 +263,8 @@ export function usePractice(initialSong) {
   function toggleMic() {
     setError("");
     if (mic.current) {
-      mic.current(); mic.current = null; setMicStatus("off");
+      mic.current(); mic.current = null; setHeard(null); setMicStatus("off");
     } else startMic(false);
   }
-  return { view, play, listen, reset, changeMode, changeSpeed, changeMetronome, changeBacking, seek, strike, pressed, micStatus, toggleMic, error, clearError: () => setError("") };
+  return { view, play, listen, reset, changeMode, changeSpeed, changeMetronome, changeBacking, seek, strike, pressed, heard, micStatus, toggleMic, error, clearError: () => setError("") };
 }
